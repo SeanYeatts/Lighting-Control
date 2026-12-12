@@ -1,0 +1,36 @@
+/* Design tokens, reset and the app shell. Component styles live in their own files. */
+:root {
+  color-scheme: dark;
+  --screen: #0e0e10;
+  --ink: #ececee;
+  --mute: #8c8c93;
+  --line: #3b3b41;
+  --bar: #18181b;
+  --on: #c9c9ce;
+  --active: #fff;
+
+  --nav-height: 80px; /* the bar itself, not counting the iPhone home-indicator area below it */
+  --nav-drop: 14px; /* how far the buttons dip into the home-indicator safe area */
+}
+
+* { box-sizing: border-box; }
+
+/* Lock the page itself; only .view scrolls, so the nav bar can never move. */
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  height: 100dvh; /* tracks the visible height when Safari's toolbar collapses */
+  margin: 0;
+  background: var(--screen);
+  color: var(--ink);
+  font: 16px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+/* App root: content area on top, nav bar below. */
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}

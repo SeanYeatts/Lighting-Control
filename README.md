@@ -1,3 +1,3 @@
-# Home Control
+# Lighting Control
 
-A self-hosted home automation platform.
+A self-hosted home lighting control platform.
