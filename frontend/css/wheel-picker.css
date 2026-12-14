@@ -1,0 +1,57 @@
+/* WheelPicker: a vertical carousel with a highlighted band across the middle row */
+.wheel {
+  --item: 2rem; /* height of one value */
+  --rows: 5; /* how many values are in view (odd, so one is in the middle) */
+  position: relative;
+  width: 3.5rem;
+  height: calc(var(--item) * var(--rows));
+  touch-action: pan-y;
+}
+
+.wheel:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; border-radius: 8px; }
+
+/* The band the chosen value sits in, behind the values. */
+.wheel-band {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--item) * (var(--rows) - 1) / 2);
+  height: var(--item);
+  border-radius: 8px;
+  background: var(--screen); /* darker than the card the wheel sits on (--grey-dark) */
+  pointer-events: none;
+}
+
+.wheel-scroll {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* a flick that reaches the end of the wheel doesn't carry on to scroll the page */
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  /* Room above the first value and below the last, so each can be brought to the middle. */
+  padding-block: calc(var(--item) * (var(--rows) - 1) / 2);
+  touch-action: pan-y;
+  /* Values fade out towards the top and bottom. */
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+
+.wheel-scroll::-webkit-scrollbar { display: none; }
+
+.wheel-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--item);
+  scroll-snap-align: center;
+  color: var(--mute);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .2s;
+}
+
+.wheel-item.is-selected { color: var(--active); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-item { transition: none; }
+}

@@ -1,0 +1,65 @@
+/* SceneTile: a wide, short rectangle: a saved scene, shown as its name. */
+.scene-tile {
+  position: relative;
+  overflow: hidden; /* clips the ripple to the rounded corners */
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--grey-dark);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform .15s;
+}
+
+/* While held, a scene shrinks over the hold time, as a cue that its menu is about to open. */
+.scene-tile.is-pressing { transform: scale(.94); transition-duration: var(--hold); }
+
+.scene-tile-label {
+  position: relative; /* above the ripple */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* Applying a scene (see SceneTile.js): a blue circle grows from the middle of the tile until it covers it, then fades away
+   to the tile's own colour. */
+.scene-tile-ripple {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--blue);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  animation: scene-tile-ripple .75s linear forwards;
+}
+
+@keyframes scene-tile-ripple {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: .9; animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
+  50% { transform: translate(-50%, -50%) scale(1); opacity: .9; animation-timing-function: ease-in; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+.scene-tile:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-tile { transition: none; }
+  /* No spreading: the tile just flashes blue and fades. */
+  @keyframes scene-tile-ripple {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: .9; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  }
+}

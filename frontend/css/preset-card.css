@@ -1,0 +1,10 @@
+/* PresetCard: transparent card holding rows of PresetTiles. It sits in a ColorCard, which spaces it. */
+.preset-card {
+  display: grid;
+  /* --columns is set by PresetCard. Tiles are at most 2.5rem and shrink on narrow screens. The gap
+     between them is fixed, the same across and down, and the rows are centred. */
+  grid-template-columns: repeat(var(--columns), minmax(0, 2.5rem));
+  gap: .8rem;
+  justify-content: center;
+  background: transparent;
+}

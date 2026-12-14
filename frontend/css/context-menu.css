@@ -1,0 +1,53 @@
+/* ContextMenu: a small card of choices next to what was held down, over the whole app */
+.context-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200; /* above the nav bar (100) and everything else */
+  background: rgb(0 0 0 / .35);
+  opacity: 0;
+  transition: opacity .12s ease; /* FADE_MS in ContextMenu.js */
+}
+
+.context-menu-backdrop.is-open { opacity: 1; }
+
+.context-menu {
+  position: absolute; /* its position is set from script, next to what was held */
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--grey-dark);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .5);
+  transform: scale(.95);
+  transition: transform .12s ease;
+}
+
+.context-menu-backdrop.is-open .context-menu { transform: none; }
+.context-menu:focus { outline: none; }
+
+.context-menu-item {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.context-menu-item + .context-menu-item { margin-top: 2px; }
+.context-menu-item:hover,
+.context-menu-item:focus-visible { background: var(--bar); outline: none; }
+
+/* The one that can't be undone. */
+.context-menu-item.is-danger { color: #ff6b6b; } /* the red of --danger, lightened to read as text on the card */
+
+@media (prefers-reduced-motion: reduce) {
+  .context-menu-backdrop,
+  .context-menu { transition: none; }
+}

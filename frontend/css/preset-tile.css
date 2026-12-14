@@ -1,0 +1,39 @@
+/* PresetTile: one slot in the preset row (empty, "+", or a saved colour) */
+.preset-tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform .15s;
+}
+
+/* Dark grey, and a little smaller than the other kinds. It is scaled rather than resized, so it still
+   occupies its full cell and the row's spacing does not change. */
+.preset-tile.is-empty { background: var(--grey-dark); cursor: default; transform: scale(.8); }
+
+.preset-tile.is-add {
+  background: var(--grey-dark);
+  color: var(--active); /* strong white, for the "+" */
+}
+
+.preset-tile.is-color { background: var(--color); }
+
+/* While held, a saved colour shrinks over the hold time, as a cue that it is about to be erased. */
+.preset-tile.is-pressing { transform: scale(.8); transition-duration: var(--hold); }
+
+.preset-tile svg {
+  width: 50%;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.preset-tile:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }

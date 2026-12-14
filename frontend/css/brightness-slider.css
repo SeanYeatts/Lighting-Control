@@ -1,0 +1,74 @@
+/* BrightnessSlider: a row with a horizontal range input, whose track runs from black to the colour at full
+   brightness (--track, set by script), and a readout of the level as a percentage to its right */
+.brightness-control {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex: none; /* in the colour card's column, which does not squeeze it */
+  width: min(100%, 18rem);
+  height: 1.5rem; /* the thumb's height */
+  margin: 0 auto;
+}
+
+.brightness-readout {
+  flex: none;
+  width: 4ch; /* room for "100%", so the slider does not change width as the number does */
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: .875rem;
+  color: var(--ink);
+  user-select: none;
+}
+
+.brightness-slider {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 1.5rem; /* the thumb's height */
+  margin: 0;
+  padding: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y; /* a horizontal drag moves the thumb; a vertical one still scrolls */
+}
+
+.brightness-slider::-webkit-slider-runnable-track {
+  height: .75rem;
+  border-radius: 999px;
+  background: var(--track, linear-gradient(to right, #000, #fff));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); /* keeps the dark end visible against the page */
+}
+
+.brightness-slider::-moz-range-track {
+  height: .75rem;
+  border-radius: 999px;
+  background: var(--track, linear-gradient(to right, #000, #fff));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2);
+}
+
+.brightness-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -.375rem; /* centres the thumb on the track: (.75rem - 1.5rem) / 2 */
+  border: 0;
+  border-radius: 50%;
+  background: var(--active);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / .35);
+}
+
+.brightness-slider::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--active);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / .35);
+}
+
+.brightness-slider:focus { outline: none; }
+.brightness-slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--on); outline-offset: 2px; }
+.brightness-slider:focus-visible::-moz-range-thumb { outline: 2px solid var(--on); outline-offset: 2px; }

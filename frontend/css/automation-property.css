@@ -1,0 +1,204 @@
+/* AutomationProperty: one setting of an automation, shown in its card when the card is expanded */
+.automation-property-label {
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+h4.automation-property-label { margin: 0 0 4px; }
+
+/* A collapsible property (see collapsibleProperty): a row with the label on the left and the current
+   value on the right, which unfolds the control below it. */
+.automation-property-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: var(--property-row); /* every row in the properties is this tall (see .automation-property.is-toggle and .device-check too) */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.automation-property-header:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; border-radius: 6px; }
+.automation-property-summary { font-weight: 700; }
+
+/* The control, which unfolds: a grid row that goes from 0fr to 1fr, which animates the height. */
+.automation-property-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .25s ease;
+}
+
+.automation-property.is-expanded .automation-property-body { grid-template-rows: 1fr; }
+.automation-property-body-inner { min-height: 0; overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .automation-property-body { transition: none; }
+}
+
+.automation-property-devices {
+  display: flex;
+  flex-direction: column;
+}
+
+/* DevicesProperty: a device's name with a circular checkbox on its left. The whole row is the checkbox. */
+.device-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--property-row);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.device-check-circle {
+  position: relative;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid var(--mute);
+  border-radius: 50%;
+  transition: background-color .2s, border-color .2s;
+}
+
+/* Checked: a filled blue circle with a white tick, like the other checkboxes. */
+.device-check[aria-checked="true"] .device-check-circle { border-color: var(--blue); background: var(--blue); }
+.device-check[aria-checked="true"] .device-check-circle::after {
+  content: "";
+  position: absolute;
+  left: 32%;
+  top: 12%;
+  width: 24%;
+  height: 46%;
+  border: solid var(--active);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.device-check-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-check:disabled { cursor: default; opacity: .5; } /* a device that can't be reached */
+/* An unreachable device that was checked (before it became unreachable) keeps its tick, in greyscale instead of blue. */
+/* Unchecked: a dashed outline. A CSS dashed border has too few dashes and a hard-edged gradient ring is jagged, so the
+   outline is an SVG circle (10 dashes) used as a mask over the grey, which is drawn smooth at any size. */
+.device-check:disabled[aria-checked="false"] .device-check-circle {
+  border-color: transparent;
+  background: var(--mute);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='none' stroke='%23000' stroke-width='2' pathLength='20' stroke-dasharray='1 1' stroke-dashoffset='.5'/%3E%3C/svg%3E") center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='none' stroke='%23000' stroke-width='2' pathLength='20' stroke-dasharray='1 1' stroke-dashoffset='.5'/%3E%3C/svg%3E") center / 100% 100%;
+}
+.device-check:disabled[aria-checked="true"] .device-check-circle { border-color: var(--mute); background: var(--mute); }
+.device-check:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .device-check-circle { transition: none; }
+}
+
+/* TimeProperty: the hour, minute and AM / PM carousels (see wheel-picker.css) side by side. */
+.time-property {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.time-separator { font-weight: 700; }
+
+/* PeriodProperty: a single carousel with its unit to the right of it. */
+.period-property {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.period-unit { font-weight: 700; } /* styled like the fixed AM / PM (.time-meridiem): bold, in the normal text colour */
+
+/* The icon at the end of a toggle's label (e.g. the location arrow): the label becomes a row so the icon is
+   centred on the text's line, a little apart from it, and a bit taller than the text. */
+.automation-property.is-toggle .automation-property-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.automation-property-label svg {
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+}
+
+/* A property that is a switch: the label on the left, the pill on the right, as tall as the folded rows. */
+.automation-property.is-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--property-row);
+}
+
+/* Properties that can be hidden (see hideableProperties): a grid row that goes between 1fr and 0fr, which animates the height. */
+.automation-hideable {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .25s ease;
+}
+
+.automation-hideable.is-hidden { grid-template-rows: 0fr; }
+
+.automation-hideable-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: 4px; /* room for the focus rings of what's inside, which the clipping would otherwise cut off... */
+  margin-inline: -4px; /* ...without moving it */
+}
+
+/* The section heading ("Time") over a group of properties. */
+.automation-section-label {
+  margin: 0; /* the first row's own air under its text is the space below the heading */
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Spacing between properties. Every row is --property-row tall with its text centred, so rows are evenly
+   spaced with no padding between them. A collapsible property has no bottom padding folded, and takes
+   --property-gap only while unfolded, to space its control from the next row. (Both are set in
+   automation-card.css, along with the gap between sections.) */
+.automation-property.is-collapsible {
+  padding-bottom: 0;
+  transition: padding-bottom .25s ease;
+}
+
+.automation-property.is-collapsible.is-expanded { padding-bottom: var(--property-gap); }
+
+@media (prefers-reduced-motion: reduce) {
+  .automation-property.is-collapsible,
+  .automation-hideable { transition: none; }
+}
+
+/* A fixed AM / PM, in place of its carousel: the same width and weight as a carousel's chosen value. */
+.time-meridiem {
+  width: 3.5rem;
+  text-align: center;
+  font-weight: 700;
+}

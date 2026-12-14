@@ -1,0 +1,20 @@
+/* ConfirmButton: a full-width button that needs a second tap to confirm */
+.confirm-button {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--grey-dark);
+  color: var(--active);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Armed: filled red, so it is obvious that the next tap does it. */
+.confirm-button.is-armed { background: var(--danger); color: var(--active); }
+
+.confirm-button:disabled { opacity: .6; cursor: default; }
+.confirm-button:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }

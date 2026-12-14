@@ -1,0 +1,196 @@
+/* DeviceTile: the level surface fills the tile; the icon, name and (when expanded) the level number sit on top */
+.device-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--grey-dark);
+  color: var(--ink);
+  font-size: 14px;
+  overflow: hidden; /* clips the level bar to the rounded corners */
+  isolation: isolate;
+  container-type: inline-size; /* lets the icon size itself relative to the tile (cqw) */
+  /* How the label is drawn (see MaskedLabel): its icon's size and the space under it, how far the halos
+     round the icon and the name reach, and the colours of the masks behind the label: the tile's own
+     colour, solid, the same for both. */
+  --icon-size: 40cqw; /* 40% of the tile's width */
+  --gap: 0.6rem;
+  --halo: 3.5px;
+  --icon-mask: var(--grey-dark);
+  --name-mask: var(--icon-mask);
+  cursor: pointer; /* a touch anywhere on the tile does something */
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .2s, transform .2s;
+}
+
+/* Not reachable: fade and shrink the tile a little (touching it still selects it; its level can't be changed). */
+.device-tile.is-dimmed { opacity: .55; transform: scale(.94); }
+
+/* The level surface: covers the whole tile, underneath the button. */
+.device-tile-level {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-x; /* vertical drags set the level; horizontal swipes are left to the browser */
+}
+
+/* Level control switched off (the tile isn't selected): touches pass through to the tile. */
+.device-tile-level.is-disabled { pointer-events: none; cursor: default; }
+
+.device-tile-level:focus-visible { outline: 2px solid var(--on); outline-offset: -2px; }
+
+/* The button: lamp icon and name, centred on top of the level surface. */
+.device-tile-button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 5.5rem; /* ~88px: a set width sized to the label text (14px), not derived from it; tune to taste */
+  max-width: 100%;
+  padding: 4px 0; /* tight vertical padding; width is set above, so none is needed sideways */
+  border: 0;
+  background: none;
+  color: inherit; /* set from script: white or dark, whichever reads better over the light's colour (see DeviceTile) */
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color .2s; /* the icon follows via currentColor */
+}
+
+/* The icon and the name, together (a MaskedLabel: see masked-label.css). Neither the label's masks nor a
+   shadow behind it is shown for now. The fade when the tile expands is applied to this element. */
+.device-tile-label {
+  /* filter: drop-shadow(0 1px 3px rgb(0 0 0 / .55)); -- hidden for now; remove the comment marks to show the shadow again */
+  transition: opacity .15s ease-out .13s; /* fading in, after the percentage has gone */
+}
+
+.device-tile-button:disabled { cursor: default; }
+.device-tile-button[aria-pressed="true"] { touch-action: pan-x; } /* a selected tile's level can be dragged from the button too; vertical swipes on it are ours */
+.device-tile-button:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; border-radius: 12px; }
+
+/* Holds the expanded tile's place in the grid, so the other tiles don't move. */
+.device-tile-placeholder { aspect-ratio: 1; }
+
+/* Expanded (press and hold): the tile fills the content area, on top of the page but above the nav
+   bar. Its position and size are set from script (inline), and animate. The icon and name give way
+   to the level as a big number. */
+.device-tile.is-expanded {
+  position: fixed;
+  z-index: 50;
+  margin: 0;
+  aspect-ratio: auto;
+  transition: opacity .2s, transform .2s, top .25s ease, left .25s ease, width .25s ease, height .25s ease, border-radius .25s ease;
+}
+
+/* Square corners while it fills the screen. This is keyed on .is-value (on from the start of the
+   expand to the start of the collapse), not on .is-expanded (which lasts until the collapse has
+   finished), so the corners round again over the course of the shrink instead of snapping at the end. */
+.device-tile.is-expanded.is-value { border-radius: 0; }
+
+/* The circular checkbox in the top-left corner, the same as the Devices list's (see device-item.css): an outline,
+   filled blue with a white tick when the tile is selected. Touches pass through it to the tile. */
+.device-tile-check {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  width: 1.25rem;
+  height: 1.25rem;
+  box-sizing: border-box;
+  border: 2px solid var(--mute);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: background-color .2s, border-color .2s, opacity .12s ease-in;
+}
+
+/* The checkbox is only there in selection mode. */
+.device-tile:not(.is-selecting) .device-tile-check { display: none; }
+
+.device-tile.is-selected .device-tile-check { border-color: var(--blue); background: var(--blue); }
+.device-tile.is-selected .device-tile-check::after {
+  content: "";
+  position: absolute;
+  left: 32%;
+  top: 12%;
+  width: 24%;
+  height: 46%;
+  border: solid var(--active);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Two small ticks, in the label's ink, at the 50% line, one on each side of the screen, while the tile is expanded: the level runs from
+   0% at the tile's bottom edge to 100% at its top edge (see the level bar), so the middle is halfway up. They sit on the
+   level surface, above its fill, and fade in with the big number. */
+.device-tile-level::before,
+.device-tile-level::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: .9rem;
+  height: 2px;
+  margin-top: -1px; /* centred on the line */
+  border-radius: 1px;
+  background: var(--tile-ink, var(--active)); /* the same ink as the label, set from script (see DeviceTile) */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease-in; /* fading out: quick, like the label it goes with */
+  display: none; /* hidden for now; remove this line to show the ticks again */
+}
+
+.device-tile-level::before { left: 0; }
+.device-tile-level::after { right: 0; }
+
+.device-tile.is-value .device-tile-level::before,
+.device-tile.is-value .device-tile-level::after { opacity: 1; transition: opacity .15s ease-out .13s; } /* fading in, with the big number */
+
+/* Gone on a tile that can't be reached (.is-dimmed), and while the tile is showing its level. */
+.device-tile.is-dimmed .device-tile-check,
+.device-tile.is-value .device-tile-check { opacity: 0; }
+
+/* The percentage label: its own element, a sibling of the icon-and-name button, centred over the
+   tile. It is invisible until the tile is showing its value (.is-value), and fades in and out
+   independently of the button, so each label's size, weight, colour, timing and easing can be set
+   on its own. Its colour (the tile's ink) is set from script. Touches pass through it. */
+.device-tile-value {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(45cqw, 35vmin);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease-in; /* fading out: quick, so it is gone before the icon label comes back */
+}
+
+/* Showing the value: the icon label (icon and name) fades out while the percentage
+   fades in, and the reverse when the tile shrinks back. The labels barely overlap: each fades out
+   quickly, and the one coming in waits for the other to finish first (the delay is a little longer
+   than the fade-out). The rule for a state is the transition used to arrive at it, so the .is-value
+   rules are the fade-out of the icon label and the fade-in of the percentage.
+   Each label is set separately, and the fade is on the icon and name (with their halo) rather than the
+   button so the button's press feedback is unaffected. */
+
+.device-tile.is-value .device-tile-value { opacity: 1; transition: opacity .15s ease-out .13s; } /* fading in, after the icon label has gone */
+.device-tile.is-value .device-tile-label { opacity: 0; transition: opacity .12s ease-in; } /* fading out */
+.device-tile.is-value .device-tile-button { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .device-tile.is-expanded,
+  .device-tile-value,
+  .device-tile-label,
+  .device-tile-check,
+  .device-tile-level::before,
+  .device-tile-level::after { transition: none; }
+}

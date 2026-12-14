@@ -10,3 +10,6 @@
 *.pyc
 *.pyo
 *.pyd
+
+# USER DATA
+backend/data/

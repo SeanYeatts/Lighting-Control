@@ -1,0 +1,7 @@
+/* AutomationList: transparent card holding a vertical list of AutomationCards */
+.automation-list {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

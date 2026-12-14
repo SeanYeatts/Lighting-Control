@@ -1,0 +1,208 @@
+/* DeviceItem: a device's icon and name on the left and its connectivity on the right, with a checkbox on the
+   far left that is hidden until the list is in selection mode. Laid out like an automation card, without the switch. */
+.device-item {
+  /* The pieces of the header's left edge. */
+  --item-pad: 16px; /* the card's padding at the sides */
+  --item-icon: 1.5rem; /* the icon's width */
+  --item-icon-gap: 10px; /* between the icon and the name */
+  --item-check: 1.375rem; /* the checkbox's width, when it is showing */
+  --item-check-gap: 12px; /* between the checkbox and the icon */
+  border-radius: 10px;
+  background: var(--grey-dark);
+  cursor: pointer; /* a tap expands it (or, in selection mode, toggles its checkbox) */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* The top of the item, shown whether it is folded or not. */
+.device-item-header {
+  display: flex;
+  align-items: center;
+  padding: 14px var(--item-pad);
+}
+
+/* The icon and the name, side by side; they take the room the status leaves. */
+.device-item-title {
+  display: flex;
+  align-items: center;
+  gap: var(--item-icon-gap);
+  flex: 1;
+  min-width: 0; /* lets a long name truncate */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: inherit;
+}
+
+.device-item-title:focus-visible { outline: 2px solid var(--on); outline-offset: 4px; border-radius: 4px; }
+
+.device-item-icon {
+  flex: none;
+  width: var(--item-icon);
+  height: var(--item-icon);
+  fill: currentColor;
+  stroke: none;
+}
+
+.device-item-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The connectivity readout, on the right, in line with the name. */
+.device-item-status {
+  flex: none;
+  margin-left: 16px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.device-item-status.is-connected { color: var(--green); }
+.device-item-status.is-disconnected { color: var(--mute); }
+
+/* The circular checkbox. Hidden, it takes no room at all; in selection mode it opens up on the left. */
+.device-item-check {
+  flex: none;
+  width: 0;
+  height: var(--item-check);
+  margin-right: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: width .2s ease, margin-right .2s ease, opacity .2s ease;
+}
+
+.device-item.is-selecting .device-item-check {
+  width: var(--item-check);
+  margin-right: var(--item-check-gap);
+  opacity: 1;
+}
+
+.device-item-check-circle {
+  position: relative;
+  display: block;
+  width: var(--item-check);
+  height: var(--item-check);
+  border: 2px solid var(--mute);
+  border-radius: 50%;
+  transition: background-color .2s, border-color .2s;
+}
+
+/* Checked: a filled blue circle with a white tick, like the device tiles' (see device-tile.css). */
+.device-item-check[aria-checked="true"] .device-item-check-circle { border-color: var(--blue); background: var(--blue); }
+.device-item-check[aria-checked="true"] .device-item-check-circle::after {
+  content: "";
+  position: absolute;
+  left: 32%;
+  top: 12%;
+  width: 24%;
+  height: 46%;
+  border: solid var(--active);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* A device that can't be reached can't be checked. */
+.device-item-check:disabled { cursor: default; }
+.device-item.is-selecting .device-item-check:disabled { opacity: .5; }
+/* Unchecked: a dashed outline. A CSS dashed border has too few dashes and a hard-edged gradient ring is jagged, so the
+   outline is an SVG circle (10 dashes) used as a mask over the grey, which is drawn smooth at any size. */
+.device-item-check:disabled[aria-checked="false"] .device-item-check-circle {
+  border-color: transparent;
+  background: var(--mute);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='none' stroke='%23000' stroke-width='2' pathLength='20' stroke-dasharray='1 1' stroke-dashoffset='.5'/%3E%3C/svg%3E") center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='none' stroke='%23000' stroke-width='2' pathLength='20' stroke-dasharray='1 1' stroke-dashoffset='.5'/%3E%3C/svg%3E") center / 100% 100%;
+}
+.device-item-check:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; border-radius: 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .device-item-check,
+  .device-item-check-circle { transition: none; }
+}
+
+/* The properties, which unfold: a grid row that goes from 0fr to 1fr, which animates the height. */
+.device-item-properties {
+  display: grid;
+  grid-template-rows: 0fr;
+  cursor: default; /* inside the properties a tap is not a tap on the item */
+  transition: grid-template-rows .25s ease;
+}
+
+.device-item.is-expanded .device-item-properties { grid-template-rows: 1fr; }
+
+.device-item-properties-inner {
+  min-height: 0;
+  overflow: hidden;
+  /* The properties start at the card's padding, in line with the left edge of the header (the checkbox, or the
+     icon), and stay there in selection mode. */
+  padding-left: var(--item-pad);
+  padding-right: var(--item-pad);
+}
+
+/* One property: its label on the left, its value on the right. The bottom padding is on the property, not
+   the box, so a folded item is truly zero tall. */
+.device-item-property {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 2.5rem;
+  padding-bottom: 6px;
+}
+
+.device-item-property-label {
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.device-item-property-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A dot in the colour the hex code is for. */
+.device-item-swatch {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+}
+
+/* No colour (a device that can't be reached): an empty dot, outlined in grey, and grey text. */
+.device-item-property-value.is-null { color: var(--mute); }
+
+.device-item-swatch.is-null {
+  box-sizing: border-box;
+  border: 2px solid var(--mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device-item-properties { transition: none; }
+}
+
+/* A colour chosen for the device (in the scene editor): a dot between the name and the connectivity readout. */
+.device-item-dot {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-left: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); /* keeps a dark colour visible against the card */
+}
+
+.device-item-dot[hidden] { display: none; }

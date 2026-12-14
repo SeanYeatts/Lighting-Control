@@ -1,0 +1,19 @@
+/* DeviceCard: transparent card holding a horizontally scrolling row of DeviceTiles */
+.device-card {
+  background: transparent;
+  display: grid;
+  grid-auto-flow: column; /* one row; more devices extend it to the right */
+  grid-auto-columns: calc((100% - 12px) / 2); /* exactly two tiles fit; the rest wait off screen */
+  gap: 12px;
+  padding-bottom: 8px; /* keeps the tiles off the nav bar (this card is last on the page) */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory; /* swipes settle with a tile at the left edge */
+  overscroll-behavior-x: contain; /* don't pass the swipe on to the page / browser back gesture */
+  scrollbar-width: none;
+}
+
+.device-card::-webkit-scrollbar { display: none; }
+
+/* One per tile. Always full size, so snapping never depends on a tile's shrunken state. */
+.device-slot { scroll-snap-align: start; }

@@ -1,0 +1,19 @@
+/* SettingsPage */
+
+.settings-status {
+  min-height: 1.4em; /* keeps the layout still when a message appears */
+  margin: 12px 0 0;
+  color: var(--mute);
+}
+
+/* A setting that is a switch: its label on the left, the pill on the right, on a card like the buttons' (see confirm-button.css). */
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--grey-dark);
+}

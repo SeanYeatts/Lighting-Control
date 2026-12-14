@@ -1,0 +1,55 @@
+/* Design tokens, reset and the app shell. Component styles live in their own files. */
+:root {
+  color-scheme: dark;
+  --screen: #0e0e10;
+  --ink: #ececee;
+  --mute: #8c8c93;
+  --line: #3b3b41;
+  --grey-dark: #242428; /* raised surfaces (device tiles, automation cards, buttons) and empty preset tiles: a step above --bar, so they stand out from the page */
+  --bar: #18181b;
+  --on: #c9c9ce;
+  --active: #fff;
+  --danger: #d32f2f; /* red, for confirming something destructive; white text on it is 5:1 */
+  --blue: #2b8cff; /* the forward buttons of a workflow (Next, Done) and the checkboxes; 5.8:1 on --screen, and the white tick on it is 3.3:1 */
+  --green: #2e9e57; /* an "on" switch; the white knob on it is 3.4:1 */
+
+  --nav-height: 80px; /* the bar itself, not counting the iPhone home-indicator area below it */
+  --nav-drop: 14px; /* how far the buttons dip into the home-indicator safe area */
+  --nav-total: calc(var(--nav-height) + max(0px, calc(env(safe-area-inset-bottom) - var(--nav-drop)))); /* the nav bar's whole height, as navbar.css builds it */
+}
+
+* { box-sizing: border-box; }
+
+/* Behave like an app, not a web page: no text selection or press-and-hold callout.
+   Set on every element (not just inherited from body) because Safari is unreliable about
+   inheriting it. Safari needs the -webkit- prefix. A future text field should opt back in
+   with `-webkit-user-select: text; user-select: text;`. */
+*, *::before, *::after {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Lock the page itself; only .view scrolls, so the nav bar can never move. */
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  height: 100dvh; /* tracks the visible height when Safari's toolbar collapses */
+  margin: 0;
+  background: var(--screen);
+  color: var(--ink);
+  font: 16px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: manipulation; /* no double-tap zoom anywhere; elements may restrict it further */
+}
+
+/* App root: content area on top, nav bar below. It is pinned to the edges of the screen rather than
+   sized from a height (100%, 100dvh), which iOS can report a little short in a home-screen app and
+   leave the nav bar floating above the bottom edge. */
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}

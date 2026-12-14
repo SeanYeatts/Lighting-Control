@@ -1,0 +1,39 @@
+/* DeviceGrid: transparent card holding a wrapping grid of DeviceTiles */
+.device-grid {
+  background: transparent;
+  display: grid;
+  /* As many columns as fit; each at least ~7.5rem, never wider than the screen. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+  gap: 12px;
+}
+
+/* One or two devices fill the room the page has left under the sections above, instead of being small squares (three
+   or more are the usual squares, in rows that scroll). The class is set by DeviceGrid from the number of tiles. The grid
+   takes the rest of the page's height (flex: 1; the page is a column) and is a size container, so its tiles can be
+   sized from it (cqw, cqh), but never shorter than --fill-min, so with little room the page scrolls instead. */
+.device-grid.is-single,
+.device-grid.is-pair {
+  --fill-min: 14rem;
+  flex: 1;
+  min-height: var(--fill-min);
+  container-type: size;
+}
+
+/* One device: the biggest square that fits in that room, in the middle of it. */
+.device-grid.is-single {
+  grid-template-columns: min(100cqw, 100cqh);
+  grid-template-rows: min(100cqw, 100cqh);
+  justify-content: center;
+  align-content: center;
+}
+
+/* Two devices: two tall rectangles side by side, each the full height of that room. */
+.device-grid.is-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.device-grid.is-pair .device-tile {
+  aspect-ratio: auto;
+  height: 100%;
+}

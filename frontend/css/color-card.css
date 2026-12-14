@@ -1,0 +1,177 @@
+/* ColorCard: one transparent card holding the ColorWheel, its RGB / Temperature buttons, the brightness slider and (when they are added
+   with append()) the row of presets. The parts are spread down the card with the same space above the first,
+   between them and below the last, so they sit centred in the room the page gives the card. */
+.color-card {
+  flex: 1; /* take all the space under the page title... */
+  min-height: 0; /* ...and be allowed to shrink, so the page never has to scroll */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly; /* equal space above, between and below the parts */
+  background: transparent;
+  /* Makes this card a size container, so the wheel can size itself from the room the card is
+     actually given (cqw / cqh below). The card's own height then comes only from the flex
+     layout, never from its contents. */
+  container-type: size;
+  isolation: isolate; /* the wheel's glow sits behind the wheel, but not behind anything outside this card */
+  --gap-min: 1rem; /* the least space left between and around the parts: the wheel gives way to keep it */
+}
+
+/* The wheel fills the card's width but never more than 18rem, and shrinks to leave room for what else is in
+   the card when it is short: the buttons (1.5rem), the brightness slider (1.5rem), the two rows of presets (2 x 2.5rem and the .8rem between them,
+   see preset-card.css) and the five gaps. */
+.color-card .color-wheel {
+  flex: none;
+  margin: 0 auto;
+  width: max(6rem, min(100cqw, 18rem, 100cqh - 1.5rem - 1.5rem - 5.8rem - 5 * var(--gap-min)));
+}
+
+.color-modes {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.color-mode-buttons {
+  display: flex;
+  gap: 24px;
+}
+
+/* A thin vertical line between the mode buttons and the recent-colours control. */
+.color-modes-separator {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 1.5rem;
+  background: var(--mute);
+  opacity: .6;
+}
+
+/* The recent colours: the reverse clock button and, beside it, the two pips. Only transform and opacity change as
+   they open, so the animation runs on the compositor and does not re-lay-out the page every frame (a width that
+   animated did, and was choppy). The pips are laid out to the right of the button and take no room; to keep the row
+   centred, the whole row slides left by half of the pips' width as they open. */
+.color-modes {
+  --pips-width: calc(2 * (24px + 1.5rem)); /* two pips, each with its 24px of space before it */
+  transition: transform .25s ease;
+  will-change: transform;
+}
+
+.color-modes[data-recent-open="true"] { transform: translateX(calc(var(--pips-width) / -2)); }
+
+.color-recent {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.color-recent-toggle {
+  position: relative;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* A larger, invisible touch target than the 1.5rem face, as the mode buttons have. */
+.color-recent-toggle::before,
+.color-recent-pip::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
+.color-recent-toggle:focus-visible,
+.color-recent-pip:focus-visible { outline: 2px solid var(--on); outline-offset: 8px; border-radius: 50%; }
+
+/* The two icons sit on top of each other; opening the pips turns the clock out and the arrow in. */
+.color-recent-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity .2s ease, transform .25s ease;
+  will-change: transform, opacity;
+}
+
+.color-recent-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.color-recent-icon.is-back { opacity: 0; transform: rotate(90deg); }
+.color-recent[data-open="true"] .color-recent-icon.is-history { opacity: 0; transform: rotate(-90deg); }
+.color-recent[data-open="true"] .color-recent-icon.is-back { opacity: 1; transform: none; }
+
+/* The pips: out to the right of the button, over nothing, faded out and tucked in towards it until opened. */
+.color-recent-pips {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  display: flex;
+  transform: translateY(-50%);
+}
+
+.color-recent-pip {
+  position: relative;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 24px; /* the same spacing as between the other pips */
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); /* keeps a dark colour visible against the page */
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  opacity: 0;
+  transform: translateX(-1.5rem) scale(.5);
+  transition: opacity .2s ease, transform .25s ease;
+  will-change: transform, opacity;
+}
+
+.color-recent[data-open="true"] .color-recent-pip { opacity: 1; transform: none; }
+.color-recent[data-open="true"] .color-recent-pip + .color-recent-pip { transition-delay: .04s; }
+
+/* An extra border in the pip's own colour, a small gap away from its edge (as the active mode button has a white one).
+   A pseudo-element rather than `outline`, which older Safari draws square. */
+.color-recent-pip::after {
+  content: "";
+  position: absolute;
+  inset: -6px; /* 2px border + 4px gap */
+  border: 2px solid var(--color);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* No colour picked yet in that mode: an empty outline. */
+.color-recent-pip:disabled::after { display: none; } /* no colour, no border */
+
+.color-recent-pip:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--mute);
+  cursor: default;
+}
+
+.color-recent[data-open="true"] .color-recent-pip:disabled { opacity: .5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .color-modes,
+  .color-recent-icon,
+  .color-recent-pip { transition: none; }
+}

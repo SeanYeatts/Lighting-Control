@@ -1,0 +1,85 @@
+/* MaskedLabel: an icon over a line of text, each on a mask that follows its shape. See MaskedLabel.js.
+   The masks are switched off for now (see the last rule in this file): the halos are not drawn. */
+.masked-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap, .7em);
+  max-width: 100%;
+}
+
+.masked-label-icon {
+  width: var(--icon-size, 2em);
+  height: auto;
+  overflow: visible; /* the halo reaches past the edge of the icon's box, and is not clipped there */
+}
+
+/* Widths below are in screen pixels, whatever size the icon is drawn at (strokes are not scaled with it). */
+.masked-label-icon :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* The halo: a copy of the icon's shapes, thickened by the halo's reach on every side. A filled icon is
+   filled in the mask colour as well as outlined, so the mask is the whole of the shape and its surround. */
+.masked-label-halo :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  fill: var(--icon-mask, transparent);
+  stroke: var(--icon-mask, transparent);
+  stroke-width: calc(2 * var(--halo, 3.5px));
+}
+
+/* The icon itself. */
+.masked-label-art :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* An outline icon (set with the `outline` option): drawn with a line and no fill, and its halo goes round
+   the line, not over the empty space inside the shapes. */
+.is-outlined .masked-label-halo :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  fill: none;
+  stroke-width: calc(2 * var(--halo, 3.5px) + var(--outline));
+}
+
+.is-outlined .masked-label-art :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--outline);
+}
+
+/* The text: two copies of it in the same place (the grid cell), the halo and the text itself on top. The
+   padding gives the halo room to reach beyond the letters without being clipped; the negative margin takes
+   it back out of the layout, so the text is positioned as if the padding were not there (and a long text
+   still fits the label's width, with the padding hanging outside it). Each copy cuts a long text short with
+   an ellipsis in the same place. Sizes are in em, so they grow with the text. */
+.masked-label-text {
+  display: grid;
+  max-width: calc(100% + 1.4em);
+  margin: -.3em -.7em;
+}
+
+.masked-label-text > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: .3em .7em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The halo: the text again, outlined by the halo's reach on every side. Drawn stroke first, so the fill
+   only covers the inside half of the outline, and with round joins so the letters' corners stay round.
+   (Where a browser can't stroke text, there is just no halo.) */
+.masked-label-text-halo {
+  color: var(--name-mask, transparent);
+  -webkit-text-stroke: calc(2 * var(--halo, 3.5px)) var(--name-mask, transparent);
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+}
+
+/* The masks are hidden: neither halo is drawn, so the label is just the icon and the text. Remove this rule to
+   bring them back. */
+.masked-label-halo,
+.masked-label-text-halo { display: none; }

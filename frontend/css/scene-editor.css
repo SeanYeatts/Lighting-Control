@@ -1,0 +1,115 @@
+/* SceneEditor: the steps of making a scene, as panels that slide up from the navigation bar. It covers the area
+   above the nav bar (--nav-total is the bar's height), and is put before the bar in the page so the panels come
+   out from under it. */
+.scene-editor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: var(--nav-total);
+  overflow: hidden; /* a panel below the bar's top edge is cut off, and so out of sight */
+  z-index: 40;
+}
+
+.scene-editor-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--screen);
+  transform: translateY(100%); /* below the nav bar's edge, until it is slid up */
+  transition: transform .3s ease; /* SLIDE_MS in SceneEditor.js */
+}
+
+/* The name comes up over the devices, and a device's colour comes up over them too (from the devices step only,
+   so the two never meet). */
+.scene-editor-panel.is-name { z-index: 1; }
+.scene-editor-panel.is-color { z-index: 2; }
+
+.scene-editor.is-open .scene-editor-panel.is-devices { transform: none; }
+.scene-editor.is-open.is-color .scene-editor-panel.is-color { transform: none; }
+.scene-editor.is-open.is-name .scene-editor-panel.is-name { transform: none; }
+
+/* The colour panel, while it is down below the nav bar, is also hidden: the wheel's glow reaches well past its own
+   edges, and would otherwise tint the bottom of the steps above it. (Hidden after it has slid away, shown as it starts.) */
+.scene-editor-panel.is-color {
+  visibility: hidden;
+  transition: transform .3s ease, visibility 0s linear .3s; /* SLIDE_MS in SceneEditor.js */
+}
+
+.scene-editor.is-open.is-color .scene-editor-panel.is-color {
+  visibility: visible;
+  transition: transform .3s ease, visibility 0s;
+}
+
+/* The header bar, across the whole panel and in the nav bar's colour: an action on each side of the title.
+   It, not the panel, keeps clear of the notch and the screen's edges. */
+.scene-editor-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+  background: var(--bar);
+}
+
+.scene-editor-header > :first-child { justify-self: start; }
+.scene-editor-header > :last-child { justify-self: end; }
+
+.scene-editor-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.scene-editor-action {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.scene-editor-action.is-primary { color: var(--blue); font-weight: 700; } /* Next and Done */
+.scene-editor-action:disabled { color: var(--mute); cursor: default; }
+.scene-editor-action:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; border-radius: 6px; }
+
+.scene-editor-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden; /* as on .view (page.css): up and down only */
+  padding: 16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left));
+}
+
+.scene-editor-body > .placeholder { margin-bottom: 12px; }
+
+/* The name field. 16px, so iOS does not zoom the page in when it is focused. */
+.scene-editor-name {
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--grey-dark);
+  color: var(--ink);
+  caret-color: var(--blue);
+  font: inherit;
+  font-size: 16px;
+  -webkit-user-select: text; /* text fields opt back in to selection (see base.css) */
+  user-select: text;
+}
+
+.scene-editor-name::placeholder { color: var(--mute); }
+.scene-editor-name:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* The colour step lays itself out in the room it has, as the Colors page does. */
+.scene-editor-panel.is-color .scene-editor-body { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-editor-panel { transition: none; }
+}

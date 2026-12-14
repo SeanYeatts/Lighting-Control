@@ -1,0 +1,24 @@
+/* DeviceList: transparent card holding a vertical list of DeviceItems */
+.device-list {
+  position: relative; /* items' offsetTop is measured from here when one is picked up */
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Moving an item (see DeviceList.js): the ones it passes slide out of its way, and it is lifted. While it
+   is held its transform follows the finger at once, with no transition; the slide when it is dropped is
+   set from script. */
+.device-list.is-reordering .device-item { transition: transform .15s ease; will-change: transform; } /* each item on its own layer while any is moving, so a frame only moves layers */
+
+.device-list.is-reordering .device-item.is-grabbed {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 8px 22px rgb(0 0 0 / .5);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device-list.is-reordering .device-item { transition: none; }
+}

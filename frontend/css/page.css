@@ -1,0 +1,88 @@
+/* The scrolling content area (App) and the pages shown inside it (Page). */
+.view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Only ever scrolls up and down. Without this, anything that spills past the right edge (the colour wheel's blurred
+     glow does in Safari) lets the page be dragged sideways, which shows a gap down the right-hand side. */
+  overflow-x: hidden;
+  /* No double-tap-to-zoom on the page content. A touch-action set on <body> does not reach inside a
+     scrolling container, so it has to be set here as well. (Pinch-zoom is unaffected.) */
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column; /* lets the page below fill the whole content area */
+  padding: 16px;
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+/* Fills the content area (between the top of the screen and the nav bar), so a page can
+   hand its leftover space to one of its cards. Content taller than that still scrolls. */
+.page { flex: 1; display: flex; flex-direction: column; }
+
+.page h1 { margin: 0 0 20px; font-size: 28px; }
+.page[data-page="colors"] h1 { margin-bottom: 0; } /* Colors only: no space below its title */
+.page h2 { margin: 24px 0 12px; font-size: 20px; } /* a section within a page */
+.page h1 + h2 { margin-top: 0; } /* a section right under the page title: the title's own 20px is the gap, as above any other content */
+.placeholder { margin: 0; color: var(--mute); }
+
+/* A section's heading with a button at its right (the Home page's Devices). The heading's own margins move to the row. */
+.page .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 24px 0 12px;
+}
+
+.page .section-header h2 { margin: 0; }
+
+/* A text button at the right of a section header. Pressed (aria-pressed) it is blue, like the checkboxes. */
+.section-toggle {
+  margin: -.5rem -.5rem -.5rem 0; /* a bigger touch target than the text, without making the row taller or moving the text off the edge */
+  padding: .5rem;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color .2s;
+}
+
+.section-toggle[aria-pressed="true"] { color: var(--blue); }
+.section-toggle:focus-visible { outline: 2px solid var(--on); outline-offset: -2px; border-radius: 6px; }
+
+/* The first section, right under the page title: the title's own 20px is the gap, as above any other content. */
+.page h1 + .section-header { margin-top: 0; }
+
+/* A pill-shaped button at the right of a section header, with an icon in it (the Home page's "+" for a new scene). */
+.section-pill {
+  display: grid;
+  place-items: center;
+  height: 1.75rem;
+  margin: -.125rem 0; /* a little taller than the heading's line, without making the row taller */
+  padding: 0 .9rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--grey-dark);
+  color: var(--active);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.section-pill[hidden] { display: none; }
+
+.section-pill svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.section-pill:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }

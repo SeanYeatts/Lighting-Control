@@ -1,0 +1,19 @@
+/* LevelBar: transparent vertical bar that fills from the bottom of its positioned parent */
+.level-bar {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+/* The fill is as tall as the bar and is scaled up from its bottom edge to the level (an inline transform, set by
+   LevelBar.js every frame while it glides). A transform is only composited: no layout or paint per frame. */
+.level-bar-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  will-change: transform;
+  /* No CSS transition: LevelBar eases the level itself (see LevelBar.js). */
+}

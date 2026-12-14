@@ -1,0 +1,50 @@
+/* NavBar and NavButton */
+.navbar {
+  position: relative;
+  z-index: 100; /* above the scene editor, which slides up from behind it */
+  flex: none;
+  display: flex;
+  background: var(--bar);
+  /* Keep buttons clear of the iPhone home indicator, but let them sit a bit
+     lower than the full safe area (the indicator itself is only ~13px tall). */
+  padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - var(--nav-drop)));
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start; /* padding below now directly sets the spacing */
+  gap: 3px;
+  height: var(--nav-height); /* fixed on purpose; the rest of the layout is fluid */
+  padding: 16px 0 0;         /* distance from the top edge of the bar to the icons */
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.nav-item svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-item[aria-current="page"] { color: var(--active); font-weight: 600; }
+.nav-item:active { opacity: .6; }
+.nav-item:focus-visible { outline: 2px solid var(--on); outline-offset: -4px; border-radius: 8px; }
+
+/* A page that can't be used right now (see Page.isAvailable): faded, and it does nothing when pressed. */
+.nav-item:disabled { opacity: .35; cursor: default; }
+.nav-item:disabled:active { opacity: .35; }

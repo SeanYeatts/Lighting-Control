@@ -1,0 +1,125 @@
+/* AutomationCard: a name on the left, a switch on the right, a description, and the automation's properties, which unfold below */
+.automation-card {
+  border-radius: 10px;
+  background: var(--grey-dark);
+  cursor: pointer; /* tapping the card (not the switch or the properties) unfolds it */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.automation-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+}
+
+/* The name (with its icon) over the description. The switch beside it is centred against the pair. */
+.automation-card-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 1; /* takes the room the switch leaves */
+  min-width: 0; /* lets a long name truncate */
+}
+
+.automation-card-description {
+  margin: 0;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+/* The icon and the name, side by side. */
+.automation-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-width: 0; /* lets a long name truncate */
+}
+
+.automation-card-icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--mute);
+  transition: color .35s;
+}
+
+.automation-card.is-on .automation-card-icon { color: var(--active); }
+
+/* The sun's rays (sunrise and sunset icons). Each scales from its inner end (set in icons.js), so they
+   extend outwards from the sun and retract back towards it. A retracted ray is hidden: it is faded out as
+   well, since a zero-length line with round ends would still show as a dot, and the fade waits until the
+   retraction is nearly done. */
+.sun-ray {
+  vector-effect: non-scaling-stroke; /* the stroke keeps its width while the ray shrinks */
+  transform: scale(0);
+  opacity: 0;
+  transition: transform .35s ease, opacity .1s linear .25s;
+}
+
+.automation-card.is-on .sun-ray {
+  transform: scale(1);
+  opacity: 1;
+  transition: transform .35s ease, opacity 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .automation-card-icon,
+  .sun-ray,
+  .automation-card.is-on .sun-ray { transition: none; }
+}
+
+/* A button for keyboard and assistive tech, drawn as plain bold text. */
+.automation-card-label {
+  min-width: 0; /* lets a long name truncate instead of pushing the switch off the card */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.automation-card-label:focus-visible { outline: 2px solid var(--on); outline-offset: 4px; border-radius: 4px; }
+
+/* The automation's properties, which unfold: a grid row that goes from 0fr to 1fr, which animates the height. */
+.automation-card-properties {
+  /* The two measures all the vertical spacing inside the properties is built from. */
+  --property-row: 2.5rem; /* the height of every row (a switch, a folded property, a device) */
+  --property-gap: 6px; /* the space between sections, and under an unfolded control */
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .25s ease;
+}
+
+.automation-card.is-expanded .automation-card-properties { grid-template-rows: 1fr; }
+
+.automation-card-properties-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: 16px;
+}
+
+/* Padding at the bottom lives on each section, not the inner box, so a folded card is truly zero tall. */
+.automation-card-properties-inner > * { padding-bottom: var(--property-gap); }
+
+/* Inside the properties a tap is not a tap on the card. */
+.automation-card-properties { cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .automation-card-properties { transition: none; }
+}
